@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+const AddBook = () => {
+  const navigate = useNavigate();
+
+  const [book, setBook] = useState({
+    title: "",
+    author: "",
+    genre: "",
+    year: "",
+    available: true,
+  });
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setBook({
+      ...book,
+      [name]: type === "checkbox" ? checked : value,
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    console.log("Book Added:", book); // replace with API later
+    alert("Book added successfully!");
+
+    navigate("/admin/books");
+  };
+
+  return (
+    <div style={styles.container}>
+      <h2>➕ Add New Book</h2>
+
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <input
+          type="text"
+          name="title"
+          placeholder="Book Title"
+          value={book.title}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="text"
+          name="author"
+          placeholder="Author"
+          value={book.author}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          type="text"
+          name="genre"
+          placeholder="Genre"
+          value={book.genre}
+          onChange={handleChange}
+        />
+
+        <input
+          type="number"
+          name="year"
+          placeholder="Published Year"
+          value={book.year}
+          onChange={handleChange}
+        />
+
+        <label style={styles.checkbox}>
+          <input
+            type="checkbox"
+            name="available"
+            checked={book.available}
+            onChange={handleChange}
+          />
+          Available
+        </label>
+
+        <button type="submit" style={styles.btn}>
+          Add Book
+        </button>
+      </form>
+    </div>
+  );
+};
+
+const styles = {
+  container: {
+    padding: "30px",
+    maxWidth: "500px",
+    margin: "auto",
+  },
+  form: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "15px",
+  },
+  checkbox: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  },
+  btn: {
+    padding: "10px",
+    backgroundColor: "#16a34a",
+    color: "#fff",
+    border: "none",
+    cursor: "pointer",
+    fontSize: "16px",
+  },
+};
+
+export default AddBook;
