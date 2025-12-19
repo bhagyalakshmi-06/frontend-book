@@ -39,7 +39,7 @@ const Register = () => {
     }
 
     try {
-      const res = await api.post("/auth/register", form);
+      const res = await api.post("/register", form);
       console.log(res.data);
       alert("Registration successful!");
       navigate("/login");

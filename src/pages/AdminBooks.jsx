@@ -1,42 +1,52 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const AdminBooks = () => {
-  // TEMP data (replace with API later)
-  const books = [
-    { id: 1, title: "Pride and Prejudice", author: "Jane Austen", available: true },
-    { id: 2, title: "1984", author: "George Orwell", available: false },
-    { id: 3, title: "The Great Gatsby", author: "F. Scott Fitzgerald", available: true },
-  ];
+  const [books, setBooks] = useState([]);
+
+  const fetchBooks = async () => {
+    const res = await axios.get("http://localhost:5000/api/admin/books");
+    setBooks(res.data);
+  };
+
+  useEffect(() => {
+    fetchBooks();
+  }, []);
+
+  const deleteBook = async (id) => {
+    if (!window.confirm("Delete this book?")) return;
+
+    await axios.delete(`http://localhost:5000/api/admin/books/${id}`);
+    toast.success("Book deleted");
+    fetchBooks();
+  };
 
   return (
-    <div style={styles.container}>
+    <div style={{ padding: "30px" }}>
       <h2>📚 Manage Books</h2>
 
-      <Link to="/admin/add-book" style={styles.addBtn}>
-        ➕ Add New Book
-      </Link>
+      <Link to="/admin/add-book">➕ Add Book</Link>
 
-      <table style={styles.table}>
+      <table>
         <thead>
           <tr>
             <th>Title</th>
             <th>Author</th>
             <th>Status</th>
-            <th>Actions</th>
+            <th>Action</th>
           </tr>
         </thead>
 
         <tbody>
-          {books.map((book) => (
-            <tr key={book.id}>
-              <td>{book.title}</td>
-              <td>{book.author}</td>
-              <td style={{ color: book.available ? "green" : "red" }}>
-                {book.available ? "Available" : "Rented"}
-              </td>
+          {books.map((b) => (
+            <tr key={b._id}>
+              <td>{b.title}</td>
+              <td>{b.author}</td>
+              <td>{b.available ? "Available" : "Rented"}</td>
               <td>
-                <button style={styles.editBtn}>Edit</button>
-                <button style={styles.deleteBtn}>Delete</button>
+                <button onClick={() => deleteBook(b._id)}>🗑 Delete</button>
               </td>
             </tr>
           ))}
@@ -44,39 +54,6 @@ const AdminBooks = () => {
       </table>
     </div>
   );
-};
-
-const styles = {
-  container: {
-    padding: "30px",
-  },
-  addBtn: {
-    display: "inline-block",
-    marginBottom: "15px",
-    padding: "10px 15px",
-    backgroundColor: "#2563eb",
-    color: "#fff",
-    textDecoration: "none",
-    borderRadius: "5px",
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-  },
-  editBtn: {
-    marginRight: "10px",
-    padding: "5px 10px",
-    backgroundColor: "orange",
-    border: "none",
-    cursor: "pointer",
-  },
-  deleteBtn: {
-    padding: "5px 10px",
-    backgroundColor: "red",
-    color: "#fff",
-    border: "none",
-    cursor: "pointer",
-  },
 };
 
 export default AdminBooks;

@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/api";
+import { toast } from "react-toastify";
 
 const SingleBook = () => {
   const { id } = useParams();
 
   const [book, setBook] = useState(null);
   const [liked, setLiked] = useState(false);
-  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const userId = localStorage.getItem("userId");
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -15,7 +19,7 @@ const SingleBook = () => {
         const res = await api.get(`/books/${id}`);
         setBook(res.data);
       } catch (err) {
-        console.log(err);
+        toast.error("Failed to load book");
       }
     };
 
@@ -26,12 +30,37 @@ const SingleBook = () => {
     setLiked(!liked);
   };
 
-  const handleRent = () => {
+  const handleRent = async () => {
     if (!book.available) {
-      setMessage("This book is already rented.");
+      toast.error("Book already rented");
       return;
     }
-    setMessage("Rental request sent!");
+
+    try {
+      setLoading(true);
+
+      await api.post(
+        "/rentals",
+        { bookId: book._id },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      toast.success("Rental request sent!");
+
+      // Update UI instantly
+      setBook((prev) => ({
+        ...prev,
+        available: false,
+      }));
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Rental failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!book) return <p style={{ padding: "20px" }}>Loading book...</p>;
@@ -39,10 +68,12 @@ const SingleBook = () => {
   return (
     <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
       <h2>{book.title}</h2>
+
       <p><strong>Author:</strong> {book.author}</p>
       <p><strong>Publication Year:</strong> {book.year}</p>
       <p><strong>Genre:</strong> {book.genre}</p>
       <p><strong>ISBN:</strong> {book.isbn}</p>
+
       <p>
         <strong>Status:</strong>{" "}
         {book.available ? "Available" : "Rented"}
@@ -54,17 +85,16 @@ const SingleBook = () => {
 
       <button
         onClick={handleRent}
+        disabled={!book.available || loading}
         style={{
           ...styles.btn,
           backgroundColor: book.available ? "#28a745" : "#999",
-          cursor: book.available ? "pointer" : "not-allowed"
+          cursor: book.available ? "pointer" : "not-allowed",
+          color: "#fff"
         }}
-        disabled={!book.available}
       >
-        Rent Book
+        {loading ? "Processing..." : "Rent Book"}
       </button>
-
-      {message && <p style={{ marginTop: "10px" }}>{message}</p>}
     </div>
   );
 };

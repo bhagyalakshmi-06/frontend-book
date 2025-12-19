@@ -9,6 +9,8 @@ const AdminDashboard = () => {
         <Link to="/admin/users" style={styles.link}>Manage Users</Link>
         <Link to="/admin/books" style={styles.link}>Manage Books</Link>
         <Link to="/admin/add-book" style={styles.link}>Add Book</Link>
+        <Link to="/admin/rentals">📦 Rental Requests</Link>
+
       </div>
     </div>
   );

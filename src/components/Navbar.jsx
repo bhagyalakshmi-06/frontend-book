@@ -19,7 +19,7 @@ const Navbar = () => {
       <h2 style={styles.logo}>📚 Bookstore</h2>
 
       <div>
-        <Link to="/" style={styles.link}>Home</Link>
+        <Link to="/home" style={styles.link}>Home</Link>
 
         {/* Guest */}
         {!isLoggedIn && (
@@ -33,6 +33,7 @@ const Navbar = () => {
         {isLoggedIn && !isAdmin && (
           <>
             <Link to="/profile" style={styles.link}>Profile</Link>
+            <Link to="/my-rentals" style={styles.link}>My Rentals</Link>
             <button onClick={logoutHandler} style={styles.btn}>Logout</button>
           </>
         )}
@@ -40,7 +41,7 @@ const Navbar = () => {
         {/* Admin */}
         {isAdmin && (
           <>
-            <Link to="/admin" style={styles.link}>Admin</Link>
+            <Link to="/admin/dashboard" style={styles.link}>Admin</Link>
             <button onClick={logoutHandler} style={styles.btn}>Logout</button>
           </>
         )}
@@ -57,9 +58,7 @@ const styles = {
     backgroundColor: "#1f2933",
     color: "#fff",
   },
-  logo: {
-    margin: 0,
-  },
+  logo: { margin: 0 },
   link: {
     marginRight: "15px",
     color: "#fff",

@@ -11,30 +11,30 @@ const Login = () => {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
 
     try {
-      const res = await api.post("/auth/login", {
-        email,
-        password
+      const res = await api.post("/login", {
+        email: email.trim(),      // ✅ remove leading/trailing spaces
+        password: password.trim() // ✅ remove leading/trailing spaces
       });
-
-      // save login data
+      // Save token & role
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", res.data.role);
 
-      // redirect logic
+      // Redirect based on role
       if (res.data.role === "admin") {
-        navigate("/admin");
+        navigate("/admin/dashboard");
+      } else if (res.data.role === "user") {
+        navigate("/home");
       } else {
-        navigate("/");
+        setError("Unknown role");
       }
-
     } catch (err) {
-  console.log(err.response?.data || err.message);
-  setError("Login failed. Check credentials or backend.");
-}
+      console.log(err.response?.data || err.message);
+      setError(err.response?.data?.message || "Login failed. Check credentials.");
+    }
   };
-
 
   return (
     <div style={styles.container}>
@@ -61,9 +61,7 @@ const Login = () => {
           style={styles.input}
         />
 
-        <button type="submit" style={styles.btn}>
-          Login
-        </button>
+        <button type="submit" style={styles.btn}>Login</button>
       </form>
     </div>
   );
@@ -74,7 +72,8 @@ const styles = {
     padding: "20px",
     maxWidth: "400px",
     margin: "40px auto",
-    border: "1px solid #ccc"
+    border: "1px solid #ccc",
+    borderRadius: "8px"
   },
   form: {
     display: "flex",
@@ -82,17 +81,21 @@ const styles = {
   },
   input: {
     marginBottom: "10px",
-    padding: "8px"
+    padding: "10px",
+    fontSize: "16px"
   },
   btn: {
-    padding: "8px",
+    padding: "10px",
     backgroundColor: "#222",
     color: "#fff",
     border: "none",
-    cursor: "pointer"
+    cursor: "pointer",
+    fontSize: "16px",
+    borderRadius: "4px"
   },
   error: {
-    color: "red"
+    color: "red",
+    marginBottom: "10px"
   }
 };
 

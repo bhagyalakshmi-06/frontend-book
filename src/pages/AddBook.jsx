@@ -1,5 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    await axios.post("http://localhost:5000/api/admin/books", book);
+    toast.success("Book added successfully");
+    navigate("/admin/books");
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Error adding book");
+  }
+};
+
 
 const AddBook = () => {
   const navigate = useNavigate();
@@ -20,13 +35,63 @@ const AddBook = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Book Added:", book); // replace with API later
-    alert("Book added successfully!");
-
-    navigate("/admin/books");
+    try {
+      const res = await fetch("http://localhost:5000/api/admin/books", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...book,
+          year: Number(book.year),
+        }),
+      });
+      const express = require("express");
+      const cors = require("cors");
+      const dotenv = require("dotenv");
+      const connectDB = require("./config/db");
+      app.use((req, res, next) => {
+        console.log("➡️", req.method, req.originalUrl);
+        next();
+      });
+      
+      
+      const authRoutes = require("./routes/authRoutes");
+      const bookRoutes = require("./routes/bookRoutes");
+      const adminRoutes = require("./routes/adminRoutes");
+      const userRoutes = require("./routes/userRoutes"); // ✅ ADD
+      
+      dotenv.config();
+      connectDB();
+      
+      const app = express();
+      
+      app.use(cors());
+      app.use(express.json());
+      
+      app.use("/api/auth", authRoutes);
+      app.use("/api/books", bookRoutes);
+      app.use("/api/admin", adminRoutes);
+      app.use("/api/users", userRoutes); // ✅ ADD
+      
+      app.get("/", (req, res) => {
+        res.send("Bookstore Backend Running");
+      });
+      
+      const PORT = process.env.PORT || 5000;
+      app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+      
+      alert("Book added successfully!");
+      navigate("/admin/books");
+    } catch (error) {
+      console.error("Add book error:", error);
+      alert("Failed to add book");
+    }
   };
 
   return (
