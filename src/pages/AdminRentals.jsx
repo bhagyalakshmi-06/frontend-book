@@ -7,7 +7,7 @@ const AdminRentals = () => {
 
   const fetchRentals = async () => {
     try {
-      const res = await api.get("/rentals/admin");
+      const res = await api.get("/rentals");
       setRentals(res.data);
     } catch (err) {
       toast.error("Failed to load rentals");
@@ -70,7 +70,7 @@ const AdminRentals = () => {
               <td>{r.status}</td>
 
               <td>
-                {r.status === "pending" && (
+                {r.status === "requested" && (
                   <>
                     <button
                       onClick={() => approveRental(r._id)}

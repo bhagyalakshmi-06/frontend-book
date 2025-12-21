@@ -12,7 +12,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import AdminBooks from "./pages/AdminBooks";
 import AddBook from "./pages/AddBook";
-
+import AdminRentals from"./pages/AdminRentals";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import MyRentals from "./pages/MyRentals";
