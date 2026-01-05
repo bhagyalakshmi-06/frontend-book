@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import api from "../api/api";
 
 const Login = () => {
@@ -15,88 +15,142 @@ const Login = () => {
 
     try {
       const res = await api.post("/login", {
-        email: email.trim(),      // ✅ remove leading/trailing spaces
-        password: password.trim() // ✅ remove leading/trailing spaces
+        email: email.trim(),
+        password: password.trim(),
       });
-      // Save token & role
+
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("role", res.data.role);
 
-      // Redirect based on role
       if (res.data.role === "admin") {
         navigate("/admin/dashboard");
-      } else if (res.data.role === "user") {
-        navigate("/home");
       } else {
-        setError("Unknown role");
+        navigate("/home");
       }
     } catch (err) {
-      console.log(err.response?.data || err.message);
       setError(err.response?.data?.message || "Login failed. Check credentials.");
     }
   };
 
   return (
-    <div style={styles.container}>
-      <h2>Login</h2>
+    <div style={styles.page}>
+      {/* Overlay */}
+      <div style={styles.overlay}></div>
 
-      {error && <p style={styles.error}>{error}</p>}
+      {/* Login Card */}
+      <div style={styles.container}>
+        <h2 style={styles.title}>Welcome Back 👋</h2>
 
-      <form onSubmit={handleLogin} style={styles.form}>
-        <input
-          type="email"
-          placeholder="Email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={styles.input}
-        />
+        {error && <p style={styles.error}>{error}</p>}
 
-        <input
-          type="password"
-          placeholder="Password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
-        />
+        <form onSubmit={handleLogin} style={styles.form}>
+          <input
+            type="email"
+            placeholder="Email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            style={styles.input}
+          />
 
-        <button type="submit" style={styles.btn}>Login</button>
-      </form>
+          <input
+            type="password"
+            placeholder="Password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={styles.input}
+          />
+
+          <button type="submit" style={styles.btn}>
+            Login
+          </button>
+        </form>
+
+        {/* ✅ SIGNUP LINK (NOW VISIBLE) */}
+        <p style={styles.signupText}>
+          Don’t have an account?{" "}
+          <Link to="/register" style={styles.signupLink}>
+            Sign up
+          </Link>
+        </p>
+      </div>
     </div>
   );
 };
 
+/* ================= STYLES ================= */
+
 const styles = {
+  page: {
+    minHeight: "100vh",
+    backgroundImage:
+      "url('https://images.unsplash.com/photo-1512820790803-83ca734da794')",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    fontFamily: "sans-serif",
+  },
+  overlay: {
+    position: "absolute",
+    inset: 0,
+    backgroundColor: "rgba(0,0,0,0.6)",
+  },
   container: {
-    padding: "20px",
+    position: "relative",
+    backgroundColor: "#ffffff",
+    padding: "30px",
+    width: "100%",
     maxWidth: "400px",
-    margin: "40px auto",
-    border: "1px solid #ccc",
-    borderRadius: "8px"
+    borderRadius: "12px",
+    boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+    zIndex: 1,
+  },
+  title: {
+    textAlign: "center",
+    marginBottom: "20px",
+    fontSize: "24px",
   },
   form: {
     display: "flex",
-    flexDirection: "column"
+    flexDirection: "column",
   },
   input: {
-    marginBottom: "10px",
-    padding: "10px",
-    fontSize: "16px"
+    marginBottom: "12px",
+    padding: "12px",
+    fontSize: "16px",
+    borderRadius: "6px",
+    border: "1px solid #ccc",
   },
   btn: {
-    padding: "10px",
-    backgroundColor: "#222",
+    padding: "12px",
+    backgroundColor: "#2563eb",
     color: "#fff",
     border: "none",
     cursor: "pointer",
     fontSize: "16px",
-    borderRadius: "4px"
+    borderRadius: "6px",
+    fontWeight: "600",
   },
   error: {
     color: "red",
-    marginBottom: "10px"
-  }
+    marginBottom: "10px",
+    textAlign: "center",
+  },
+  signupText: {
+    marginTop: "16px",
+    textAlign: "center",
+    fontSize: "14px",
+    color: "#555",
+  },
+  signupLink: {
+    color: "#2563eb",
+    fontWeight: "600",
+    textDecoration: "none",
+  },
 };
 
 export default Login;

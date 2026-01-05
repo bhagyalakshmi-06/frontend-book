@@ -1,105 +1,76 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/api";
+import { toast } from "react-toastify";
 
 const Register = () => {
   const navigate = useNavigate();
 
-  // Form state
   const [form, setForm] = useState({
     name: "",
-    place: "",
-    age: "",
     email: "",
-    education: "",
-    contact: "",
-    phone: "",
     password: "",
-    terms: false
+    age: "",
+    education: "",
+    phone: "",
+    address: "",
+    contactDetails: ""
   });
 
-  const [error, setError] = useState("");
-
-  // Handle input change
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm(prev => ({
-      ...prev,
-      [name]: type === "checkbox" ? checked : value
-    }));
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // Handle form submit
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.terms) {
-      setError("You must accept the terms and conditions.");
-      return;
-    }
-
     try {
-      const res = await api.post("/register", form);
-      console.log(res.data);
-      alert("Registration successful!");
+      await api.post("/users/register", form);
+      toast.success("Account created successfully");
       navigate("/login");
     } catch (err) {
-      console.log(err.response?.data || err.message);
-      setError("Registration failed. Try again.");
+      toast.error(err.response?.data?.message || "Registration failed");
     }
   };
 
   return (
-    <div style={styles.container}>
-      <h2>User Registration</h2>
+    <div style={styles.page}>
+      <form style={styles.card} onSubmit={handleSubmit}>
+        <h2>Create Account</h2>
 
-      {error && <p style={styles.error}>{error}</p>}
+        <input name="name" placeholder="Full Name" onChange={handleChange} required />
+        <input name="email" placeholder="Email" onChange={handleChange} required />
+        <input name="password" type="password" placeholder="Password" onChange={handleChange} required />
+        <input name="age" type="number" placeholder="Age" onChange={handleChange} />
+        <input name="education" placeholder="Education" onChange={handleChange} />
+        <input name="phone" placeholder="Phone Number" onChange={handleChange} />
+        <textarea name="address" placeholder="Address" onChange={handleChange} />
+        <textarea name="contactDetails" placeholder="Contact Details" onChange={handleChange} />
 
-      <form onSubmit={handleSubmit} style={styles.form}>
-
-        <input name="name" placeholder="Name" required value={form.name} onChange={handleChange} style={styles.input} />
-        <input name="place" placeholder="Place" required value={form.place} onChange={handleChange} style={styles.input} />
-        <input name="age" type="number" placeholder="Age" required value={form.age} onChange={handleChange} style={styles.input} />
-        <input name="email" type="email" placeholder="Email" required value={form.email} onChange={handleChange} style={styles.input} />
-        <input name="education" placeholder="Education" required value={form.education} onChange={handleChange} style={styles.input} />
-        <input name="contact" placeholder="Contact Details" required value={form.contact} onChange={handleChange} style={styles.input} />
-        <input name="phone" placeholder="Phone Number" required value={form.phone} onChange={handleChange} style={styles.input} />
-        <input name="password" type="password" placeholder="Password" required value={form.password} onChange={handleChange} style={styles.input} />
-
-        <label style={{ marginBottom: "10px" }}>
-          <input type="checkbox" name="terms" checked={form.terms} onChange={handleChange} /> I accept terms and conditions
-        </label>
-
-        <button type="submit" style={styles.btn}>Register</button>
+        <button type="submit">Sign Up</button>
       </form>
     </div>
   );
 };
 
 const styles = {
-  container: {
-    maxWidth: "500px",
-    margin: "40px auto",
-    padding: "20px",
-    border: "1px solid #ccc"
-  },
-  form: {
+  page: {
+    minHeight: "100vh",
     display: "flex",
-    flexDirection: "column"
+    justifyContent: "center",
+    alignItems: "center",
+    background: "#0f172a",
+    fontFamily: "sans-serif"
   },
-  input: {
-    padding: "8px",
-    marginBottom: "10px"
-  },
-  btn: {
-    padding: "10px",
-    backgroundColor: "#222",
-    color: "#fff",
-    border: "none",
-    cursor: "pointer"
-  },
-  error: {
-    color: "red"
+  card: {
+    background: "#1e293b",
+    padding: "30px",
+    borderRadius: "14px",
+    width: "350px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    color: "#fff"
   }
 };
 

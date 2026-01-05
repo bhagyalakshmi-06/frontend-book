@@ -5,129 +5,123 @@ import { toast } from "react-toastify";
 const AdminRentals = () => {
   const [rentals, setRentals] = useState([]);
 
+  // 🔹 Fetch all rentals (ADMIN)
   const fetchRentals = async () => {
     try {
       const res = await api.get("/rentals");
+      console.log("ADMIN RENTALS:", res.data); // DEBUG
       setRentals(res.data);
     } catch (err) {
-      toast.error("Failed to load rentals");
+      console.log(
+        "ADMIN RENTALS ERROR:",
+        err.response?.data || err.message
+      );
     }
   };
 
+  // 🔹 Load rentals on page load
   useEffect(() => {
     fetchRentals();
   }, []);
 
-  const approveRental = async (id) => {
-    try {
-      await api.put(`/rentals/${id}/approve`);
-      toast.success("Rental approved");
-      fetchRentals();
-    } catch {
-      toast.error("Approval failed");
-    }
-  };
-
-  const rejectRental = async (id) => {
-    try {
-      await api.put(`/rentals/${id}/reject`);
-      toast.success("Rental rejected");
-      fetchRentals();
-    } catch {
-      toast.error("Reject failed");
-    }
-  };
-
-  const returnBook = async (id) => {
+  // 🔹 Mark book as returned
+  const markReturned = async (id) => {
     try {
       await api.put(`/rentals/${id}/return`);
-      toast.success("Book returned successfully");
+      toast.success("Rental marked as returned");
       fetchRentals();
-    } catch {
-      toast.error("Return failed");
+    } catch (err) {
+      toast.error("Failed to update rental");
     }
   };
 
+  // 🔹 No rentals
+  if (rentals.length === 0) {
+    return <p style={{ padding: "30px" }}>No rentals yet</p>;
+  }
+
   return (
-    <div style={styles.container}>
-      <h2>📦 Rental Requests</h2>
+    <div style={{ padding: "30px" }}>
+      <h2>📚 Manage Rentals ({rentals.length})</h2>
 
-      <table style={styles.table}>
-        <thead>
-          <tr>
-            <th>User</th>
-            <th>Book</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+      <div style={styles.grid}>
+        {rentals
+          .filter((r) => r.status === "requested" || r.status === "rented")
+          .map((r) => (
+            <div key={r._id} style={styles.card}>
+              <img
+                src={r.book?.image}
+                alt={r.book?.title}
+                style={styles.image}
+                onError={(e) => {
+                  e.target.src =
+                    "https://via.placeholder.com/150x220?text=No+Image";
+                }}
+              />
 
-        <tbody>
-          {rentals.map((r) => (
-            <tr key={r._id}>
-              <td>{r.user?.email}</td>
-              <td>{r.book?.title}</td>
-              <td>{r.status}</td>
+              <div style={styles.info}>
+                <h3>{r.book?.title || "Unknown Book"}</h3>
+                <p>{r.book?.author || "-"}</p>
+                <p>
+                  <strong>Status:</strong> {r.status}
+                </p>
+                <p>
+                  <strong>Requested:</strong>{" "}
+                  {new Date(r.createdAt).toLocaleDateString()}
+                </p>
+                <p>
+                  <strong>Return:</strong>{" "}
+                  {r.returnDate
+                    ? new Date(r.returnDate).toLocaleDateString()
+                    : "-"}
+                </p>
 
-              <td>
-                {r.status === "requested" && (
-                  <>
-                    <button
-                      onClick={() => approveRental(r._id)}
-                      style={styles.approve}
-                    >
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => rejectRental(r._id)}
-                      style={styles.reject}
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-
-                {r.status === "rented" && (
+                {r.status !== "returned" && (
                   <button
-                    onClick={() => returnBook(r._id)}
-                    style={styles.return}
+                    style={styles.returnBtn}
+                    onClick={() => markReturned(r._id)}
                   >
-                    Return Book
+                    ✅ Mark as Returned
                   </button>
                 )}
-
-                {["rejected", "returned"].includes(r.status) && "—"}
-              </td>
-            </tr>
+              </div>
+            </div>
           ))}
-        </tbody>
-      </table>
+      </div>
     </div>
   );
 };
 
 const styles = {
-  container: { padding: "30px" },
-  table: { width: "100%", borderCollapse: "collapse" },
-  approve: {
-    backgroundColor: "green",
-    color: "white",
-    border: "none",
-    padding: "6px",
-    marginRight: "8px",
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+    gap: "25px",
+    marginTop: "15px",
   },
-  reject: {
-    backgroundColor: "red",
-    color: "white",
-    border: "none",
-    padding: "6px",
-    marginRight: "8px",
+  card: {
+    background: "#fff",
+    borderRadius: "10px",
+    overflow: "hidden",
+    boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
   },
-  return: {
-    backgroundColor: "#2563eb",
-    color: "white",
+  image: {
+    width: "100%",
+    height: "300px",
+    objectFit: "cover",
+  },
+  info: {
+    padding: "12px",
+    textAlign: "center",
+  },
+  returnBtn: {
+    marginTop: "10px",
+    padding: "6px 12px",
+    background: "#16a34a",
+    color: "#fff",
     border: "none",
-    padding: "6px",
+    borderRadius: "5px",
+    cursor: "pointer",
   },
 };
 

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -12,6 +11,8 @@ const AddBook = () => {
     author: "",
     genre: "",
     year: "",
+    isbn: "",
+    image: "",          // ✅ NEW
     available: true,
   });
 
@@ -32,11 +33,11 @@ const AddBook = () => {
         year: Number(book.year),
       });
 
-      toast.success("Book added successfully");
+      toast.success("📚 Book added successfully");
       navigate("/admin/books");
     } catch (err) {
       console.error(err);
-      toast.error("Error adding book");
+      toast.error("❌ Error adding book");
     }
   };
 
@@ -79,6 +80,33 @@ const AddBook = () => {
           onChange={handleChange}
         />
 
+        <input
+          type="text"
+          name="isbn"
+          placeholder="ISBN"
+          value={book.isbn}
+          onChange={handleChange}
+          required
+        />
+
+        {/* ✅ IMAGE URL INPUT */}
+        <input
+          type="text"
+          name="image"
+          placeholder="Book Image URL"
+          value={book.image}
+          onChange={handleChange}
+        />
+
+        {/* ✅ IMAGE PREVIEW */}
+        {book.image && (
+          <img
+            src={book.image}
+            alt="Book Preview"
+            style={styles.preview}
+          />
+        )}
+
         <label style={styles.checkbox}>
           <input
             type="checkbox"
@@ -120,6 +148,13 @@ const styles = {
     border: "none",
     cursor: "pointer",
     fontSize: "16px",
+  },
+  preview: {
+    width: "120px",
+    height: "160px",
+    objectFit: "cover",
+    borderRadius: "6px",
+    border: "1px solid #ccc",
   },
 };
 

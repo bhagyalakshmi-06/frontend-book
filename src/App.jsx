@@ -1,50 +1,48 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Navbar from "./components/Navbar";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
+
+import UserLayout from "./layouts/UserLayout";
+import AdminLayout from "./layouts/AdminLayout";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import SingleBook from "./pages/SingleBook";
 import Profile from "./pages/Profile";
+import MyRentals from "./pages/MyRentals";
+import LikedBooks from "./pages/LikedBooks";
 
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import AdminBooks from "./pages/AdminBooks";
 import AddBook from "./pages/AddBook";
-import AdminRentals from"./pages/AdminRentals";
+import AdminRentals from "./pages/AdminRentals";
+
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import MyRentals from "./pages/MyRentals";
-
 
 function App() {
   const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role"); // "admin" | "user"
+  const role = localStorage.getItem("role");
 
   return (
     <BrowserRouter>
-      <Navbar />
       <ToastContainer position="top-right" autoClose={3000} />
 
       <Routes>
-        {/* ROOT */}
+        {/* ROOT REDIRECT */}
         <Route
           path="/"
           element={
-            token ? (
-              role === "admin" ? (
-                <Navigate to="/admin/dashboard" />
-              ) : (
-                <Navigate to="/home" />
-              )
-            ) : (
-              <Navigate to="/login" />
-            )
+            token
+              ? role === "admin"
+                ? <Navigate to="/admin/dashboard" />
+                : <Navigate to="/home" />
+              : <Navigate to="/login" />
           }
         />
 
-        {/* AUTH ROUTES */}
+        {/* AUTH */}
         <Route
           path="/login"
           element={token ? <Navigate to="/" /> : <Login />}
@@ -55,63 +53,29 @@ function App() {
         />
 
         {/* USER ROUTES */}
-        <Route
-          path="/home"
-          element={token && role === "user" ? <Home /> : <Navigate to="/login" />}
-        />
-        <Route
-          path="/book/:id"
-          element={token && role === "user" ? <SingleBook /> : <Navigate to="/login" />}
-        />
-        <Route
-          path="/profile"
-          element={token && role === "user" ? <Profile /> : <Navigate to="/login" />}
-        />
-        <Route path="/my-rentals" element={<MyRentals />} />
-
+        <Route element={<UserLayout />}>
+          <Route path="/home" element={<Home />} />
+          <Route path="/book/:id" element={<SingleBook />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/liked-books" element={<LikedBooks />} />
+          <Route path="/my-rentals" element={<MyRentals />} />
+        </Route>
 
         {/* ADMIN ROUTES */}
         <Route
-          path="/admin/dashboard"
+          path="/admin"
           element={
             <AdminProtectedRoute>
-              <AdminDashboard />
+              <AdminLayout />
             </AdminProtectedRoute>
           }
-        />
-        <Route
-          path="/admin/users"
-          element={
-            <AdminProtectedRoute>
-              <AdminUsers />
-            </AdminProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/books"
-          element={
-            <AdminProtectedRoute>
-              <AdminBooks />
-            </AdminProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin/add-book"
-          element={
-            <AdminProtectedRoute>
-              <AddBook />
-            </AdminProtectedRoute>
-          }
-        />
-        <Route
-  path="/admin/rentals"
-  element={
-    <AdminProtectedRoute>
-      <AdminRentals />
-    </AdminProtectedRoute>
-  }
-/>
-
+        >
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="books" element={<AdminBooks />} />
+          <Route path="add-book" element={<AddBook />} />
+          <Route path="rentals" element={<AdminRentals />} />
+        </Route>
 
         {/* FALLBACK */}
         <Route path="*" element={<Navigate to="/" />} />

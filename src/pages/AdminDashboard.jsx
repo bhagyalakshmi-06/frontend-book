@@ -2,38 +2,83 @@ import { Link } from "react-router-dom";
 
 const AdminDashboard = () => {
   return (
-    <div style={styles.container}>
-      <h2>👨‍💼 Admin Dashboard</h2>
+    <div style={styles.page}>
+      <h1 style={styles.heading}>👨‍💼 Admin Dashboard</h1>
+      <p style={styles.subheading}>Manage your library system</p>
 
-      <div style={styles.links}>
-        <Link to="/admin/users" style={styles.link}>Manage Users</Link>
-        <Link to="/admin/books" style={styles.link}>Manage Books</Link>
-        <Link to="/admin/add-book" style={styles.link}>Add Book</Link>
-        <Link to="/admin/rentals">📦 Rental Requests</Link>
+      <div style={styles.grid}>
+        <Link to="/admin/users" style={styles.card}>
+          <span style={styles.icon}>👥</span>
+          <h3>Manage Users</h3>
+          <p>View and control users</p>
+        </Link>
 
+        <Link to="/admin/books" style={styles.card}>
+          <span style={styles.icon}>📚</span>
+          <h3>Manage Books</h3>
+          <p>Edit or delete books</p>
+        </Link>
+
+        <Link to="/admin/add-book" style={styles.card}>
+          <span style={styles.icon}>➕</span>
+          <h3>Add Book</h3>
+          <p>Add new books to library</p>
+        </Link>
+
+        <Link to="/admin/rentals" style={styles.card}>
+          <span style={styles.icon}>📦</span>
+          <h3>Rental Requests</h3>
+          <p>Approve or return books</p>
+        </Link>
       </div>
     </div>
   );
 };
 
 const styles = {
-  container: {
-    padding: "30px",
+  page: {
+    minHeight: "100vh",
+    padding: "40px 20px",
+    background: "linear-gradient(135deg, #eef2ff, #fdf2f8)",
+    fontFamily: "'Inter', sans-serif",
+  },
+
+  heading: {
+    fontSize: "36px",
+    fontWeight: "700",
     textAlign: "center",
+    color: "#1f2937",
   },
-  links: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "15px",
-    marginTop: "20px",
+
+  subheading: {
+    textAlign: "center",
+    color: "#6b7280",
+    marginBottom: "40px",
   },
-  link: {
-    padding: "12px",
-    backgroundColor: "#2563eb",
-    color: "white",
+
+  grid: {
+    maxWidth: "1000px",
+    margin: "0 auto",
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: "25px",
+  },
+
+  card: {
+    background: "rgba(255,255,255,0.9)",
+    borderRadius: "18px",
+    padding: "25px",
+    textAlign: "center",
     textDecoration: "none",
-    borderRadius: "5px",
-    fontSize: "16px",
+    color: "#111827",
+    boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+    transition: "all 0.25s ease",
+  },
+
+  icon: {
+    fontSize: "42px",
+    display: "block",
+    marginBottom: "10px",
   },
 };
 

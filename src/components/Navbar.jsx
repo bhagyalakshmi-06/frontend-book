@@ -2,12 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 const Navbar = () => {
   const navigate = useNavigate();
-
   const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
-
-  const isLoggedIn = !!token;
-  const isAdmin = role === "admin";
 
   const logoutHandler = () => {
     localStorage.clear();
@@ -16,62 +11,112 @@ const Navbar = () => {
 
   return (
     <nav style={styles.nav}>
-      <h2 style={styles.logo}>📚 Bookstore</h2>
+      <div style={styles.left}>
+        <span style={styles.logo}>📚 MyLibrary</span>
+      </div>
 
-      <div>
-        <Link to="/home" style={styles.link}>Home</Link>
+      <div style={styles.links}>
+        <NavLink to="/" label="Home" />
+        <NavLink to="/liked-books" label="❤️ Liked" />
+        <NavLink to="/my-rentals" label="My Rentals" />
+        <NavLink to="/profile" label="Profile" />
+        {!token && <NavLink to="/register" label="Register" />}
 
-        {/* Guest */}
-        {!isLoggedIn && (
-          <>
-            <Link to="/login" style={styles.link}>Login</Link>
-            <Link to="/register" style={styles.link}>Sign Up</Link>
-          </>
-        )}
-
-        {/* Normal User */}
-        {isLoggedIn && !isAdmin && (
-          <>
-            <Link to="/profile" style={styles.link}>Profile</Link>
-            <Link to="/my-rentals" style={styles.link}>My Rentals</Link>
-            <button onClick={logoutHandler} style={styles.btn}>Logout</button>
-          </>
-        )}
-
-        {/* Admin */}
-        {isAdmin && (
-          <>
-            <Link to="/admin/dashboard" style={styles.link}>Admin</Link>
-            <button onClick={logoutHandler} style={styles.btn}>Logout</button>
-          </>
+        {token && (
+          <button style={styles.logout} onClick={logoutHandler}>
+            Logout
+          </button>
         )}
       </div>
     </nav>
   );
 };
 
+const NavLink = ({ to, label }) => (
+  <Link
+    to={to}
+    style={styles.link}
+    onMouseEnter={(e) => {
+      e.currentTarget.style.color = "#fff"; // hover color white
+      e.currentTarget.style.transform = "translateY(-2px)";
+    }}
+    onMouseLeave={(e) => {
+      e.currentTarget.style.color = "#fdfdfd"; // normal text color
+      e.currentTarget.style.transform = "translateY(0)";
+    }}
+  >
+    {label}
+  </Link>
+);
+
 const styles = {
   nav: {
+    position: "sticky",
+    top: 0,
+    zIndex: 1000,
     display: "flex",
     justifyContent: "space-between",
-    padding: "12px 25px",
-    backgroundColor: "#1f2933",
-    color: "#fff",
+    alignItems: "center",
+    padding: "16px 40px",
+    backdropFilter: "blur(12px)",
+    background: "linear-gradient(135deg, #cadae4ff, #567996ff, #b5b3b0ff, #5f967aff)", // colorful gradient
+    backgroundSize: "400% 400%",
+    animation: "gradientBG 15s ease infinite", // subtle animated gradient
+    borderBottom: "1px solid rgba(0,0,0,0.1)",
+    boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+    fontFamily: "sans-serif",
   },
-  logo: { margin: 0 },
+
+  left: {
+    display: "flex",
+    alignItems: "center",
+  },
+
+  logo: {
+    fontSize: "26px",
+    fontWeight: "800",
+    color: "#fdfdfd",
+    letterSpacing: "1px",
+    fontFamily: "sans-serif",
+  },
+
+  links: {
+    display: "flex",
+    alignItems: "center",
+    gap: "26px",
+  },
+
   link: {
-    marginRight: "15px",
-    color: "#fff",
     textDecoration: "none",
-    fontWeight: "500",
+    fontSize: "15px",
+    fontWeight: "600",
+    color: "#fdfdfd",
+    position: "relative",
+    paddingBottom: "4px",
+    transition: "color 0.3s ease, transform 0.2s ease",
+    fontFamily: "sans-serif",
   },
-  btn: {
-    backgroundColor: "#ef4444",
-    color: "#fff",
+
+  logout: {
+    marginLeft: "12px",
+    padding: "8px 20px",
+    background: "linear-gradient(135deg, #facc15, #f59e0b)",
     border: "none",
-    padding: "6px 12px",
+    borderRadius: "999px",
+    color: "#1f2937",
+    fontSize: "14px",
+    fontWeight: "700",
     cursor: "pointer",
-    borderRadius: "4px",
+    boxShadow: "0 6px 16px rgba(250, 204, 21,0.4)",
+    transition: "transform 0.2s ease, box-shadow 0.2s ease",
+    fontFamily: "sans-serif",
+  },
+
+  // 🔹 Add animation for gradient
+  '@keyframes gradientBG': {
+    '0%': { backgroundPosition: '0% 50%' },
+    '50%': { backgroundPosition: '100% 50%' },
+    '100%': { backgroundPosition: '0% 50%' },
   },
 };
 
